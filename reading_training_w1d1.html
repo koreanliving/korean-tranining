@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1주차 월요일: 수능 독해력 집중 훈련</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is structured as a sequential, multi-section single page. This guides the student through the training step-by-step (Introduction -> Repeated Reading -> Metacognition -> Results), preventing them from feeling overwhelmed. The linear flow ensures each part of the training is completed in the intended order. Interactive elements like a timer and form inputs are integrated into this flow, culminating in a dynamic results summary with a chart for immediate, motivating feedback. This structure transforms the static guide into an engaging, interactive experience. -->
+    <!-- Visualization & Content Choices: 1. Reading Times -> Goal: Compare/Show Improvement -> Viz: Bar Chart -> Interaction: Dynamically generated after 3 readings -> Justification: Visual feedback is more impactful and motivating than raw numbers -> Library: Chart.js. 2. Training Steps -> Goal: Guide User -> Viz: Sequentially revealed sections -> Interaction: Button clicks reveal next step -> Justification: Creates a focused, step-by-step process. 3. Worksheets -> Goal: Capture User Input -> Viz: Interactive forms (textarea) -> Interaction: User types directly -> Justification: Integrates all activities into one seamless digital experience. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .content-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            display: inline-block;
+            background-color: #0369a1; /* sky-700 */
+            color: white;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: none;
+        }
+        .btn:hover {
+            background-color: #0284c7; /* sky-600 */
+        }
+        .btn-secondary {
+            background-color: #475569; /* slate-600 */
+        }
+        .btn-secondary:hover {
+            background-color: #64748b; /* slate-500 */
+        }
+        .btn:disabled {
+            background-color: #94a3b8; /* slate-400 */
+            cursor: not-allowed;
+        }
+        .hidden-section {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .visible-section {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto max-w-4xl p-4 sm:p-6 md:p-8">
+        
+        <header class="text-center mb-10">
+            <h1 class="text-3xl sm:text-4xl font-bold text-slate-900">1주차 월요일: 수능 독해력 집중 훈련</h1>
+        </header>
+
+        <main class="space-y-8">
+            
+            <!-- STEP 1: Introduction -->
+            <section id="step1" class="content-card text-center visible-section">
+                <h2 class="text-2xl font-bold mb-4 text-sky-800">훈련을 시작해볼까?</h2>
+                <p class="text-lg mb-6 max-w-2xl mx-auto">
+                    오늘부터 2달 동안 국어 독해 실력을 한 단계 점프시켜 줄 특별한 훈련을 시작할 거야. 매일 30분, 꾸준히 따라오면 수능 지문이 훨씬 편안하게 읽히는 놀라운 경험을 하게 될 거야.
+                </p>
+                <div class="bg-sky-50 border-l-4 border-sky-500 text-slate-700 p-4 rounded-md my-6 text-left max-w-xl mx-auto">
+                    <h3 class="font-bold text-lg mb-2">오늘의 훈련 목표</h3>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li><span class="font-semibold">반복 읽기:</span> 지문을 3번 읽으며 읽기 속도와 정확도 높이기</li>
+                        <li><span class="font-semibold">메타인지 전략:</span> '계획 전략'으로 생각하며 읽는 습관 기르기</li>
+                    </ul>
+                </div>
+                <button id="startTrainingBtn" class="btn">훈련 시작하기</button>
+            </section>
+
+            <!-- STEP 2: Repeated Reading -->
+            <section id="step2" class="hidden-section">
+                <div class="content-card">
+                    <h2 class="text-2xl font-bold mb-4 text-sky-800 text-center">STEP 2: 반복 읽기 훈련</h2>
+                    <div class="bg-slate-100 p-6 rounded-lg mb-6">
+                        <h3 class="font-bold text-xl mb-3">오늘의 지문</h3>
+                        <p id="passage" class="text-lg leading-relaxed">
+                            최근 많은 도시에서는 '스마트 가로등'을 도입하고 있다. 스마트 가로등은 단순히 밤거리를 밝히는 기존의 역할에서 더 나아가, 다양한 정보통신기술(ICT)과 결합된 형태를 띤다. 가로등에 장착된 센서는 유동인구를 감지하여 자동으로 조명의 밝기를 조절함으로써 불필요한 에너지 낭비를 막는다. 또한, 공공 와이파이(Wi-Fi) 기능을 제공하여 시민들의 통신비 부담을 덜어주고, 위급 상황 시 CCTV를 통해 관제 센터에 실시간으로 상황을 전파하거나 비상벨 역할을 수행하여 도시의 안전망을 강화하기도 한다. 이처럼 스마트 가로등은 에너지 효율성, 시민 편의성, 그리고 도시 안전성이라는 세 마리 토끼를 동시에 잡는 똑똑한 도시 기반 시설로 주목받고 있다.
+                        </p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-lg font-semibold mb-2"><span id="readingCount" class="text-sky-600 text-2xl">1</span>번째 읽기</p>
+                        <div id="timerDisplay" class="text-5xl font-bold my-4 text-slate-900">0.00</div>
+                        <div class="flex justify-center items-center space-x-4">
+                            <button id="startTimerBtn" class="btn">시작</button>
+                            <button id="stopTimerBtn" class="btn btn-secondary" disabled>완료</button>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-4">시작 버튼을 누르고 지문을 소리내어 읽은 뒤, 완료 버튼을 누르세요.</p>
+                    </div>
+                </div>
+                <div id="readingResults" class="mt-6 space-y-2"></div>
+                <div class="text-center mt-6">
+                    <button id="toStep3Btn" class="btn hidden-section">다음 단계로</button>
+                </div>
+            </section>
+
+            <!-- STEP 3: Metacognition -->
+            <section id="step3" class="hidden-section content-card">
+                <h2 class="text-2xl font-bold mb-6 text-sky-800 text-center">STEP 3: 생각하며 읽기 훈련</h2>
+                <div class="space-y-6">
+                    <div>
+                        <label for="meta1" class="block font-bold text-lg mb-2">1. 읽기 목적 (내가 이 글을 왜 읽어야 하지?)</label>
+                        <textarea id="meta1" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"></textarea>
+                    </div>
+                    <div>
+                        <label for="meta2" class="block font-bold text-lg mb-2">2. 배경지식 활성화 (이 주제에 대해 내가 아는 건 뭐지?)</label>
+                        <textarea id="meta2" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"></textarea>
+                    </div>
+                    <div>
+                        <label for="meta3" class="block font-bold text-lg mb-2">3. 내용 예측 (제목과 내용을 보니 어떤 이야기가 나올까?)</label>
+                        <textarea id="meta3" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"></textarea>
+                    </div>
+                    <div>
+                        <label for="meta4" class="block font-bold text-lg mb-2">4. 읽고 난 후 확인 (내 예측과 실제 내용이 얼마나 일치했나?)</label>
+                        <textarea id="meta4" rows="3" class="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 transition"></textarea>
+                    </div>
+                </div>
+                 <div class="text-center mt-8">
+                    <button id="finishTrainingBtn" class="btn">훈련 완료 및 결과 보기</button>
+                </div>
+            </section>
+
+            <!-- STEP 4: Results -->
+            <section id="step4" class="hidden-section content-card">
+                <h2 class="text-2xl font-bold mb-6 text-sky-800 text-center">오늘의 훈련 결과</h2>
+                <p class="text-center text-lg mb-8">정말 수고했어! 오늘의 작은 성공이 모여 큰 변화를 만들 거야.</p>
+                
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <h3 class="font-bold text-xl mb-4 text-center">읽기 시간 변화</h3>
+                        <div class="chart-container">
+                            <canvas id="timeChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-lg">
+                        <h3 class="font-bold text-xl mb-4 text-center">성과 추적 시트</h3>
+                        <div id="resultsSummary" class="space-y-3 text-lg">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+            const step4 = document.getElementById('step4');
+
+            const startTrainingBtn = document.getElementById('startTrainingBtn');
+            const startTimerBtn = document.getElementById('startTimerBtn');
+            const stopTimerBtn = document.getElementById('stopTimerBtn');
+            const toStep3Btn = document.getElementById('toStep3Btn');
+            const finishTrainingBtn = document.getElementById('finishTrainingBtn');
+            
+            const readingCountEl = document.getElementById('readingCount');
+            const timerDisplay = document.getElementById('timerDisplay');
+            const readingResults = document.getElementById('readingResults');
+            const resultsSummary = document.getElementById('resultsSummary');
+
+            let timer;
+            let startTime;
+            let readingTimes = [];
+            let currentReading = 1;
+
+            const showSection = (section) => {
+                section.classList.remove('hidden-section');
+                section.classList.add('visible-section');
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            };
+            
+            const hideSection = (section) => {
+                section.classList.add('hidden-section');
+                section.classList.remove('visible-section');
+            };
+
+            startTrainingBtn.addEventListener('click', () => {
+                hideSection(step1);
+                showSection(step2);
+            });
+
+            startTimerBtn.addEventListener('click', () => {
+                startTime = Date.now();
+                timer = setInterval(() => {
+                    const elapsedTime = ((Date.now() - startTime) / 1000).toFixed(2);
+                    timerDisplay.textContent = elapsedTime;
+                }, 100);
+                startTimerBtn.disabled = true;
+                stopTimerBtn.disabled = false;
+            });
+
+            stopTimerBtn.addEventListener('click', () => {
+                clearInterval(timer);
+                const elapsedTime = ((Date.now() - startTime) / 1000);
+                readingTimes.push(elapsedTime);
+                
+                const resultEl = document.createElement('div');
+                resultEl.className = 'bg-sky-100 p-3 rounded-lg text-center font-medium';
+                resultEl.textContent = `${currentReading}번째 읽기: ${elapsedTime.toFixed(2)}초`;
+                readingResults.appendChild(resultEl);
+
+                startTimerBtn.disabled = false;
+                stopTimerBtn.disabled = true;
+                timerDisplay.textContent = "0.00";
+
+                if (currentReading < 3) {
+                    currentReading++;
+                    readingCountEl.textContent = currentReading;
+                } else {
+                    startTimerBtn.disabled = true;
+                    stopTimerBtn.disabled = true;
+                    readingCountEl.parentElement.textContent = '읽기 완료!';
+                    showSection(toStep3Btn);
+                }
+            });
+            
+            toStep3Btn.addEventListener('click', () => {
+                hideSection(step2);
+                showSection(step3);
+            });
+
+            finishTrainingBtn.addEventListener('click', () => {
+                hideSection(step3);
+                showSection(step4);
+                renderResults();
+            });
+
+            function renderResults() {
+                resultsSummary.innerHTML = `
+                    <p><span class="font-bold">1차 읽기:</span> ${readingTimes[0] ? readingTimes[0].toFixed(2) + '초' : 'N/A'}</p>
+                    <p><span class="font-bold">2차 읽기:</span> ${readingTimes[1] ? readingTimes[1].toFixed(2) + '초' : 'N/A'}</p>
+                    <p><span class="font-bold">3차 읽기:</span> ${readingTimes[2] ? readingTimes[2].toFixed(2) + '초' : 'N/A'}</p>
+                `;
+
+                const ctx = document.getElementById('timeChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['1차 읽기', '2차 읽기', '3차 읽기'],
+                        datasets: [{
+                            label: '읽기 시간 (초)',
+                            data: readingTimes,
+                            backgroundColor: [
+                                'rgba(56, 189, 248, 0.6)',
+                                'rgba(14, 165, 233, 0.6)',
+                                'rgba(3, 105, 161, 0.6)',
+                            ],
+                            borderColor: [
+                                'rgba(56, 189, 248, 1)',
+                                'rgba(14, 165, 233, 1)',
+                                'rgba(3, 105, 161, 1)',
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: '시간 (초)'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.raw.toFixed(2)}초`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
